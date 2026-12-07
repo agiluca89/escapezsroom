@@ -150,15 +150,11 @@
 @keyframes lab-enable{from{visibility:hidden}to{visibility:visible}}
 @media(prefers-reduced-motion:reduce){.lab-door-frame.opening .lab-door-leaf,.lab-cabinet-key.revealing,.lab-cabinet-hot.revealing{animation-duration:.01ms}}
 
-.lab-side-drawer-hot{position:absolute;left:10.333%;top:65.28%;width:6.2%;height:13.39%;clip-path:polygon(0 36.3%,100% 0,100% 61.1%,0 100%);background:transparent;border:0;box-shadow:none;padding:0;cursor:pointer;z-index:5;transition:background .18s}
-.lab-side-drawer-hot:hover,.lab-side-drawer-hot:focus-visible{background:rgba(255,215,132,.35);box-shadow:inset 0 0 18px #f7c77480}
+.lab-side-drawer-hot{position:absolute;left:10.333%;top:65.28%;width:6.2%;height:13.39%;clip-path:polygon(0 36.3%,100% 0,100% 61.1%,0 100%);background:transparent!important;border:0;box-shadow:none!important;padding:0;cursor:pointer;z-index:5;outline-offset:-2px}
+.lab-side-drawer-hot svg{display:block;width:100%;height:100%;opacity:0;filter:brightness(1.7) saturate(1.15) drop-shadow(0 0 2px #f4c679);pointer-events:none;transition:opacity .18s ease}
+.lab-side-drawer-hot:hover svg,.lab-side-drawer-hot:focus-visible svg{opacity:1}
 .lab-side-drawer-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.lab-side-drawer-slide{transform:translate(65px,33px)}
-.lab-side-drawer-art.opening .lab-side-drawer-slide{animation:lab-side-slide .8s cubic-bezier(.22,.7,.25,1) both}
-.lab-side-drawer-art.opening .lab-side-drawer-key{animation:lab-side-key .8s ease both}
-@keyframes lab-side-slide{from{transform:translate(0,0)}to{transform:translate(65px,33px)}}
-@keyframes lab-side-key{0%,30%{opacity:0}55%,100%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.lab-side-drawer-art.opening .lab-side-drawer-slide,.lab-side-drawer-art.opening .lab-side-drawer-key{animation-duration:.01ms}}
+@media(prefers-reduced-motion:reduce){.lab-side-drawer-hot svg{transition:none}}
 </style></head><body><header><div><div class="eyebrow">Una dimora. Mille segreti.</div><div class="brand">Escape <i>Zs</i>Room</div></div><div class="eyebrow">Versione 0.9.8 · IT</div></header><main><section id="view" class="panel"></section><aside class="panel"><h2>Inventario</h2><div id="inventory" class="inventory"></div><div class="line"></div><h3>Diario</h3><div id="progress"></div><div id="journal"></div><div class="line"></div><button class="btn" data-act="reset">Ricomincia partita</button><p class="muted">Salvataggio automatico nel browser, separato per ogni partita.</p></aside></main><div class="footer">Escape ZsRoom · Il mistero del regalo scomparso · Edizione di sviluppo online.</div><div id="modalroot"></div><div id="toast" role="status"></div>
 <script>
 (async()=>{
@@ -374,14 +370,19 @@ function openLabRight(keyId){if(s.room!=='lab')return false;if(!s.labRightOpened
 let labDrawerPending=null;
 function labSideDrawerArt(){
  const opening=labDrawerPending===s, opened=opening||has('keyD')||keyUsed('keyD');
- if(!opened)return '<button class="lab-side-drawer-hot" data-act="labsidedrawer" aria-label="Cassetto della cassettiera a sinistra"></button>';
- const duration='.8s';
- const poly=(from,to,attrs)=>'<polygon points="'+(opening?from:to)+'" '+attrs+'>'+(opening?'<animate attributeName="points" from="'+from+'" to="'+to+'" dur="'+duration+'" calcMode="spline" keyTimes="0;1" keySplines=".22 .7 .25 1" fill="freeze"/>':'')+'</polygon>';
- const top=poly('155,592 248,551 248,551 155,592','155,592 248,551 313,584 220,625','fill="url(#lab-side-inner)" stroke="#654124" stroke-width="1.5"');
- const floor=poly('160,595 245,557 245,557 160,595','164,600 246,564 301,590 220,626','fill="#51341e" stroke="#392312" stroke-width="1"');
- const side=poly('248,551 248,620 248,620 248,551','248,551 248,620 313,653 313,584','fill="url(#lab-side-wood)" stroke="#392111" stroke-width="1.5"');
- const sideRim=poly('248,551 248,555 248,555 248,551','248,551 248,555 313,588 313,584','fill="#a47949" opacity=".8"');
- return '<svg class="lab-side-drawer-art '+(opening?'opening':'')+'" viewBox="0 0 1500 844" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lab-side-front-clip"><polygon points="155,592 248,551 248,620 155,664"/></clipPath><linearGradient id="lab-side-inner" x1="0" y1="0" x2="0.85" y2="1"><stop stop-color="#160d07"/><stop offset="1" stop-color="#51341e"/></linearGradient><linearGradient id="lab-side-wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#765033"/><stop offset=".23" stop-color="#604027"/><stop offset="1" stop-color="#2b180e"/></linearGradient><linearGradient id="lab-side-gold" x2="0" y2="1"><stop stop-color="#f6db94"/><stop offset=".5" stop-color="#b18643"/><stop offset="1" stop-color="#6b4921"/></linearGradient></defs><polygon points="155,592 248,551 248,620 155,664" fill="#100905" stroke="#382316" stroke-width="2"/>'+side+top+floor+(opening?'<g class="lab-side-drawer-key" transform="translate(222 599) rotate(-23) scale(.8 .55)" stroke="url(#lab-side-gold)" stroke-width="5" stroke-linecap="round" fill="none"><ellipse cx="0" cy="0" rx="8" ry="7"/><path d="M8 0H43M34 0V7M42 0V5"/><path d="M10 -1H42" stroke="#fff0b8" stroke-width="1"/></g>':'')+sideRim+'<g class="lab-side-drawer-slide"><g clip-path="url(#lab-side-front-clip)"><image href="assets/laboratorio-v053.jpg" width="1500" height="844" preserveAspectRatio="none"/></g><path d="M155 592L248 551" fill="none" stroke="#a27a4d" stroke-width="2"/><path d="M248 551V620L155 664" fill="none" stroke="#352014" stroke-width="2"/></g></svg>';
+ if(!opened)return '<button class="lab-side-drawer-hot" data-act="labsidedrawer" aria-label="Cassetto della cassettiera a sinistra"><svg viewBox="155 551 93 113" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lab-side-handle-clip"><path d="M194 616L194 608Q196 603 200 600Q201 593 210 592Q219 592 222 602L225 609L222 614L209 618Z"/></clipPath></defs><g clip-path="url(#lab-side-handle-clip)"><image href="assets/laboratorio-v053.jpg" width="1500" height="844" preserveAspectRatio="none"/></g></svg></button>';
+ const duration='.8s', timing=' dur="'+duration+'" calcMode="spline" keyTimes="0;1" keySplines=".22 .7 .25 1" fill="freeze"';
+ const poly=(from,to,attrs)=>'<polygon points="'+(opening?from:to)+'" '+attrs+'>'+(opening?'<animate attributeName="points" from="'+from+'" to="'+to+'"'+timing+'/>':'')+'</polygon>';
+ const slide=opening?'<animateTransform attributeName="transform" type="translate" from="0 0" to="65 33"'+timing+'/>':'';
+ const shift=opening?'translate(0 0)':'translate(65 33)';
+ const right=poly('248,551 248,620 248,620 248,551','248,551 248,620 313,653 313,584','fill="url(#lab-side-wood)" stroke="#2b170d" stroke-width="1.2"');
+ const left=poly('155,592 155,664 155,664 155,592','155,592 155,664 220,697 220,625','fill="#382013" stroke="#29170c" stroke-width="1"');
+ const tray=poly('155,592 248,551 248,551 155,592','155,592 248,551 313,584 220,625','fill="url(#lab-side-rim)" stroke="#51301d" stroke-width="1.2"');
+ const inside=poly('161,592 242,556 242,556 161,592','165,595 242,561 302,586 220,622','fill="url(#lab-side-inner)" stroke="#2a180e" stroke-width="1"');
+ const innerRight=poly('242,556 248,551 248,551 242,556','242,561 248,551 313,584 302,586','fill="#765032" stroke="#492b19" stroke-width=".7"');
+ const innerLeft=poly('155,592 161,592 161,592 155,592','155,592 165,595 220,622 220,625','fill="#6b442a" stroke="#442819" stroke-width=".7"');
+ const key=opening?'<g transform="'+shift+'">'+slide+'<g transform="translate(176 572) rotate(-23) scale(.77 .58)" opacity="0" stroke="url(#lab-side-gold)" stroke-width="5" stroke-linecap="round" fill="none"><animate attributeName="opacity" values="0;0;1" keyTimes="0;.48;1" dur="'+duration+'" fill="freeze"/><ellipse cx="0" cy="0" rx="8" ry="7"/><path d="M8 0H43M34 0V7M42 0V5"/><path d="M10 -1H42" stroke="#fff0b8" stroke-width="1"/></g></g>':'';
+ return '<svg class="lab-side-drawer-art '+(opening?'opening':'')+'" viewBox="0 0 1500 844" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="lab-side-front-clip"><polygon points="155,592 248,551 248,620 155,664"/></clipPath><linearGradient id="lab-side-inner" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1b1009"/><stop offset=".45" stop-color="#50301d"/><stop offset="1" stop-color="#755033"/></linearGradient><linearGradient id="lab-side-rim"><stop stop-color="#604027"/><stop offset="1" stop-color="#a1774b"/></linearGradient><linearGradient id="lab-side-wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#825735"/><stop offset=".12" stop-color="#694326"/><stop offset=".65" stop-color="#4f301c"/><stop offset="1" stop-color="#2b180e"/></linearGradient><linearGradient id="lab-side-gold" x2="0" y2="1"><stop stop-color="#f6db94"/><stop offset=".5" stop-color="#b18643"/><stop offset="1" stop-color="#6b4921"/></linearGradient></defs><polygon points="155,592 248,551 248,620 155,664" fill="#100905" stroke="#382316" stroke-width="1.5"/>'+left+right+tray+inside+innerRight+innerLeft+key+'<g transform="'+shift+'">'+slide+'<g clip-path="url(#lab-side-front-clip)"><image href="assets/laboratorio-v053.jpg" width="1500" height="844" preserveAspectRatio="none"/></g><path d="M155 592L248 551" fill="none" stroke="#9c744b" stroke-width="1.5"/><path d="M248 551V620L155 664" fill="none" stroke="#352014" stroke-width="1.3"/></g></svg>';
 }
 function openLabSideDrawer(){
  if(s.room!=='lab'||labDrawerPending===s||has('keyD')||keyUsed('keyD'))return;

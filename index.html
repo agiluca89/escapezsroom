@@ -112,7 +112,9 @@
 .hidden-archive-key{position:absolute;z-index:6;width:3.6%;height:4.8%;transform:translate(-50%,-50%) rotate(-18deg);background:transparent;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 1px 1px #130a03)}.hidden-archive-key svg{width:100%;height:100%;display:block}.hidden-archive-key:hover,.hidden-archive-key:focus-visible{filter:brightness(1.45)}
 @media(max-width:600px){.archive-drawer .drawer-engraving{font-size:clamp(5px,1.15vw,9px);letter-spacing:0}.hidden-archive-key{width:5%;height:6%}}
 
-.scene.photo .archive-drawer-hit{position:absolute;z-index:3;display:block;padding:0;border:1px solid transparent;border-radius:3px;background:transparent;box-shadow:none;cursor:pointer}
+.scene.photo .archive-drawer-hit{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;padding:0;border:1px solid transparent;border-radius:3px;background:transparent;box-shadow:none;cursor:pointer;overflow:visible}
+.scene.photo .archive-drawer-hit:hover,.scene.photo .archive-drawer-hit:focus-visible{z-index:4}
+.scene.photo .archive-drawer-hit span{flex:none}
 .scene.photo .archive-drawer-hit:hover{border-color:transparent;background:transparent;box-shadow:none}
 .scene.photo .archive-drawer-hit:focus-visible{outline:2px solid #e8c995;outline-offset:-3px}
 .scene.photo .archive-drawer-hit.opened{box-shadow:inset 0 4px 3px #160c08aa;border-top:2px solid #1b100b}
@@ -252,7 +254,7 @@ function drawRoute(){
 const archiveDrawerRows=[["C","K","M","I",3],["A","B",1,"G","D"],["E","F","H",4,"J"],[2,"L",5,"N","O"]];
 const archiveDrawerX=[[24.8,10.0],[35.5,9.7],[45.9,9.7],[56.3,9.8],[66.8,10.0]];
 const archiveDrawerY=[[22.1,12.4],[35.5,12.6],[49.1,12.1],[61.8,11.4]];
-function archiveDrawerButton(row,col,act,label,opened){const [x,w]=archiveDrawerX[col],[y,ht]=archiveDrawerY[row];return '<button class="archive-drawer-hit '+(opened?'opened':'')+'" data-act="'+act+'" aria-label="'+esc(label)+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+ht+'%"></button>'}
+function archiveDrawerButton(row,col,act,label,opened){const [x,w]=archiveDrawerX[col],[y,ht]=archiveDrawerY[row];return '<button class="hot archive-drawer-hit '+(opened?'opened':'')+'" data-act="'+act+'" aria-label="'+esc(label)+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+ht+'%"><span aria-hidden="true">'+esc(label.split(',')[0])+'</span></button>'}
 function archiveDrawerName(id){return "Cassetta "+(typeof id==="number"?id:6+"ABCDEFGHIJKLMNO".indexOf(id))}
 function archiveDrawers(){return archiveDrawerRows.map((row,r)=>row.map((id,c)=>typeof id==='number'?archiveDrawerButton(r,c,'safe:'+id,archiveDrawerName(id)+(s.safes.includes(id)?', aperta':', chiusa'),s.safes.includes(id)):archiveDrawerButton(r,c,'comp:'+id,archiveDrawerName(id)+(s.comp.includes(id)?', aperta':', chiusa a chiave'),s.comp.includes(id))).join('')).join('')}
 function extraKeyArt(room){if(room==='gallery'&&!galleryVisible())return '';return Object.entries(extraDrawers).filter(([id,p])=>p.room===room&&!has('key'+id)&&(done(room)||previewMode)).map(([id,p])=>'<button class="hidden-archive-key" style="left:'+p.x+'%;top:'+p.y+'%" data-act="collectarchivekey:'+id+'" aria-label="Raccogli una piccola chiave"><svg viewBox="0 0 64 28" aria-hidden="true"><ellipse cx="13" cy="14" rx="9" ry="9" fill="none" stroke="#dab575" stroke-width="5"/><path d="M22 14H59M47 14v9M56 14v6" stroke="#c9a05f" stroke-width="5" stroke-linecap="round"/><path d="M25 12H57" stroke="#f1d294" stroke-width="1.5"/></svg></button>').join('')}

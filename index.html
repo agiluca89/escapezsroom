@@ -244,7 +244,7 @@
 .layers-time-fields{display:flex;align-items:center;justify-content:center;gap:6px;max-width:180px}.layers-time-fields input{width:60px;min-width:0;box-sizing:border-box;padding:8px 4px;letter-spacing:2px}.layers-time-fields span{font: bold 26px Georgia,serif;color:#4d321c}.layers-time-fields input::placeholder{color:#987c5c;font-size:17px;letter-spacing:0}
 .layers-compass-hit{position:absolute;left:37.0215%;top:76.6206%;width:26.0766%;height:11.9022%;border-radius:50%;clip-path:ellipse(50% 50%);z-index:4;touch-action:none;cursor:grab;background:transparent;outline:0;user-select:none;-webkit-tap-highlight-color:transparent}.layers-compass-hit:active{cursor:grabbing}.layers-compass-hit:focus-visible{outline:2px solid #d5ab64;outline-offset:-3px}
 #layersRightKeySlot{position:absolute;inset:0;pointer-events:none;z-index:5}.layers-right-key{position:absolute;left:87.45%;top:76.15%;width:4.05%;height:2.55%;transform:rotate(15deg);border:0;background:transparent;padding:0;box-shadow:none;pointer-events:auto;cursor:pointer;filter:drop-shadow(1px 2px 1px #150b05)}.layers-right-key svg{display:block;width:100%;height:100%;overflow:visible}.layers-right-key:hover,.layers-right-key:focus-visible{filter:brightness(1.3) drop-shadow(0 0 3px #ffd89a)}.layers-right-key.revealing{animation:layersRightKeyReveal .01s linear .73s backwards}@keyframes layersRightKeyReveal{from{visibility:hidden;pointer-events:none;opacity:0}to{visibility:visible;pointer-events:auto;opacity:1}}@media(prefers-reduced-motion:reduce){.layers-right-key.revealing{animation:none}}
-</style></head><body><header><div><div class="eyebrow">Una dimora. Mille segreti.</div><div class="brand">Escape <i>Zs</i>Room</div></div><div class="eyebrow">Versione 0.9.79 · IT</div></header><main><section id="view" class="panel"></section><aside class="panel"><h2>Inventario</h2><div id="inventory" class="inventory"></div><div class="line"></div><button class="btn" data-act="reset">Ricomincia partita</button><p class="muted">Salvataggio automatico nel browser, separato per ogni partita.</p></aside></main><div class="footer">Escape ZsRoom · Il mistero del regalo scomparso · Edizione di sviluppo online.</div><div id="modalroot"></div><div id="toast" role="status"></div>
+</style></head><body><header><div><div class="eyebrow">Una dimora. Mille segreti.</div><div class="brand">Escape <i>Zs</i>Room</div></div><div class="eyebrow">Versione 0.9.80 · IT</div></header><main><section id="view" class="panel"></section><aside class="panel"><h2>Inventario</h2><div id="inventory" class="inventory"></div><div class="line"></div><button class="btn" data-act="reset">Ricomincia partita</button><p class="muted">Salvataggio automatico nel browser, separato per ogni partita.</p></aside></main><div class="footer">Escape ZsRoom · Il mistero del regalo scomparso · Edizione di sviluppo online.</div><div id="modalroot"></div><div id="toast" role="status"></div>
 <script>
 (async()=>{
 'use strict';
@@ -269,6 +269,7 @@ itemInfo.keyI=['Chiave 14',''];itemInfo.keyG=['Chiave 12',''];
 itemInfo.keyF=['Chiave 11',''];
 itemInfo.keyM=['Chiave 18',''];
 itemInfo.keyO=['Chiave 20',''];
+itemInfo.keyN=['Chiave 19',''];
 itemInfo.key4=['Chiave della Cassetta 4','Apre la Cassetta 4 dell’Archivio'];
 itemInfo.key1=['Chiave della Cassetta 1',''];
 itemInfo.key2=['Chiave della Cassetta 2','Apre la Cassetta 2 dell’Archivio'];
@@ -766,7 +767,7 @@ function layersRightKeyButton(animate){
 }
 function takeLayersRightKey(){
  if(s.room!=='layers'||!s.layersRightDrawerOpened||has('keyN')||keyUsed('keyN'))return;
- add('keyN');log('Hai trovato la Chiave della Cassetta 19 nel cassetto destro della Camera delle due realtà.');document.querySelector('#layersRightKeySlot')?.replaceChildren();save();toast('Chiave della Cassetta 19 aggiunta all’inventario.');
+ add('keyN');log('Hai trovato la Chiave della Cassetta 19 nel cassetto destro della Camera delle due realtà.');document.querySelector('#layersRightKeySlot')?.replaceChildren();save();toast('Chiave 19 aggiunta all’inventario.');
 }
 function layersPhoto(){
  const off=Boolean(s.layersLampOff),opened=Boolean(s.layersChestOpened),taken=Boolean(s.layersGearTaken),animate=layersChestAnimate,lightChange=layersLampAnimate,driveAnimate=layersMechanismAnimate,deskAnimate=layersDeskAnimate,rightAnimate=layersRightDrawerAnimate;layersChestAnimate=false;layersLampAnimate=false;layersMechanismAnimate=false;layersDeskAnimate=false;layersRightDrawerAnimate=false;

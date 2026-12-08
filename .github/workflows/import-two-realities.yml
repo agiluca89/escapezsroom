@@ -1,0 +1,38 @@
+name: Import two realities background
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-two-realities.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify existing image
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl --fail --location --retry 2 --max-time 45 'https://inner-cat-cycle.wpcomstaging.com/wp-content/uploads/2026/12/camera-due-realta.webp' -o /tmp/camera-due-realta.webp
+          echo '6db3fe3c5063f5e62f3f991b4f7bd8d93c74834e0bb3c2dfa99b2993a27bb91b  /tmp/camera-due-realta.webp' | sha256sum --check
+          cp /tmp/camera-due-realta.webp assets/camera-due-realta.webp
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text()
+          old = "function layersPhoto(){return ''}"
+          new = """function layersPhoto(){return '<img class="room-backdrop" src="assets/camera-due-realta.webp" alt="Camera delle due realtà, due specchi e meccanismi di ottone">'}"""
+          if old in s:
+              p.write_text(s.replace(old, new, 1))
+          elif new not in s:
+              raise SystemExit('Unexpected room markup; refusing to overwrite')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/camera-due-realta.webp index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'Store original two realities background in assets'
+            git push origin HEAD:main
+          fi

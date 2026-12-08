@@ -651,7 +651,7 @@ function layersMechanismArt(animated,off){
  function silhouette(w){return '<path d="'+ringPath(w)+'" fill-rule="evenodd"/>'+w.spokes.map(t=>spoke(w,t)).join('')+'<circle cx="'+w.x+'" cy="'+w.y+'" r="'+w.r*.26+'"/>'}
  const masks=wheels.map(w=>'<mask id="layersMetal_'+w.id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941" style="mask-type:alpha"><g fill="white">'+silhouette(w)+'</g></mask>').join('');
  const def='<defs>'+masks+
- '<clipPath id="layersRightBehindChest"><path d="M1215 464 H1370 V578 Q1345 576 1320 578 Q1290 577 1274 588 Q1262 598 1255 616 H1215 Z"/></clipPath>'+
+ '<clipPath id="layersInstalledGearBay"><path d="M350 556 H414 V600 Q382 604 350 600 Z"/></clipPath><clipPath id="layersRightBehindChest"><path d="M1215 464 H1370 V578 Q1345 576 1320 578 Q1290 577 1274 588 Q1262 598 1255 616 H1215 Z"/></clipPath>'+
  '<radialGradient id="layersDriveRecess"><stop stop-color="#211309"/><stop offset=".76" stop-color="#160e08"/><stop offset=".92" stop-color="#160e08" stop-opacity=".85"/><stop offset="1" stop-color="#160e08" stop-opacity="0"/></radialGradient>'+
  '<linearGradient id="layersDriveBrass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d0a45f"/><stop offset=".23" stop-color="#9a6b30"/><stop offset=".57" stop-color="#b78a45"/><stop offset="1" stop-color="#68451e"/></linearGradient>'+
  '<filter id="layersClockPatchFeather" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="1.25"/></filter><mask id="layersClockPatchMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941" style="mask-type:alpha"><path d="M1198 54 Q1203 48 1208 54 L1209 91 Q1212 97 1207 104 L1198 104 Q1193 99 1197 92 Z" fill="white" filter="url(#layersClockPatchFeather)"/></mask></defs>';
@@ -664,14 +664,17 @@ function layersMechanismArt(animated,off){
  }
  const left=wheels.filter(w=>w.id.startsWith('left')),center=wheels.filter(w=>w.id.startsWith('center')),right=wheels.filter(w=>w.behind);
  // Fixed recesses underneath; rear gears first, front gears second.
- const leftArt='<g'+(off?' opacity=".95"':'')+'>'+left.map(pocket).join('')+left.map(wheel).join('')+'</g>';
+ // Seat the collected wheel on a fixed axle between the two lower pinions.
+ // The large wheel and its pinions are painted above the new wheel, as part of the same assembly.
+ const installedTurn=drive*24/16;
+ const installed='<g clip-path="url(#layersInstalledGearBay)"><ellipse cx="382" cy="588" rx="24" ry="23" fill="url(#layersDriveRecess)" opacity=".8"/><g transform="translate(382 588) scale(.76)"><g transform="rotate('+(animated?0:installedTurn)+')">'+layersTurn(0,installedTurn,0,0,animated)+'<g transform="translate(-32 -32)" opacity=".95">'+layersGearArt()+'</g></g><circle cx="0" cy="0" r="6.1" fill="#62421e" stroke="#b48b4b" stroke-width="1"/><circle cx="0" cy="0" r="3.1" fill="#302013" stroke="#d1aa68" stroke-width=".8"/><path d="M-1.6 -1.6 L1.6 1.6" stroke="#b88d4b" stroke-width=".65"/></g></g>';
+ const leftArt='<g'+(off?' opacity=".95"':'')+'>'+left.map(pocket).join('')+installed+left.map(wheel).join('')+'</g>';
  const centerArt=center.map(pocket).join('')+center.map(wheel).join('');
  const rightArt='<g clip-path="url(#layersRightBehindChest)">'+right.map(pocket).join('')+right.map(wheel).join('')+'</g>';
- const installed='<g transform="translate(382 588) scale(.50)"><g transform="rotate('+(animated?0:-drive*24/16)+')">'+layersTurn(0,-drive*24/16,0,0,animated)+'<g transform="translate(-32 -32)">'+layersGearArt()+'</g></g><circle cx="0" cy="0" r="3.3" fill="#422a15" stroke="#c89d60" stroke-width="1"/></g>';
  const patch='<g mask="url(#layersClockPatchMask)"><image href="'+layersImage+'" width="1672" height="941" transform="translate(0 196) scale(1 -1)"/></g>';
  const hour='<g transform="rotate(135 1203 98)">'+layersTurn(0,495,1203,98,animated)+'<path d="M1200 105 L1199.8 95 L1201 76 L1203 66 L1205 76 L1206.2 95 L1206 105 Z" fill="#272019" stroke="#130f0a" stroke-width=".8"/><path d="M1203 73 L1203 95" stroke="#a08a60" stroke-width=".65" opacity=".7"/></g>';
  const minute='<g transform="rotate(180 1203 98)">'+layersTurn(0,5940,1203,98,animated)+'<path d="M1201 108 L1200 98 L1201.5 61 L1203 50 L1204.5 61 L1206 98 L1205 108 Z" fill="#201a14" stroke="#110e09" stroke-width=".65"/><path d="M1203 57 L1203 95" stroke="#8f7752" stroke-width=".7" opacity=".7"/></g>';
- return def+leftArt+centerArt+rightArt+installed+patch+hour+minute+'<circle cx="1203" cy="98" r="5.6" fill="#21170d" stroke="#513c22" stroke-width="1"/><circle cx="1202.5" cy="97" r="1.7" fill="#b68e4e"/>';
+ return def+leftArt+centerArt+rightArt+patch+hour+minute+'<circle cx="1203" cy="98" r="5.6" fill="#21170d" stroke="#513c22" stroke-width="1"/><circle cx="1202.5" cy="97" r="1.7" fill="#b68e4e"/>';
 }
 function layersPhoto(){
  const off=Boolean(s.layersLampOff),opened=Boolean(s.layersChestOpened),taken=Boolean(s.layersGearTaken),animate=layersChestAnimate,lightChange=layersLampAnimate,driveAnimate=layersMechanismAnimate;layersChestAnimate=false;layersLampAnimate=false;layersMechanismAnimate=false;

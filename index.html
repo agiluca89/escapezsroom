@@ -1107,7 +1107,7 @@ case'takeescsymbol':takeEscapeSymbol();break;case'escdrawer':close();break;
 case'reviewpainting':if(s.escapePaintingRevealed)showSecretPainting();break;case'escsecret':moveEscapePicture();break;case'takeescpicturekey':takeEscapePictureKey();break;
 case'portaljournal':modal('Diario del portale','<p>Il varco non si apre con una chiave tradizionale. Il Sigillo B ti guiderà verso un documento fuori dalla dimora.</p><button class="btn primary" data-act="portalopen">Esamina il terminale</button>');break;case'portalobject':togglePortalObject(v);break;case'portalopen':s.portalQrIndex=s.portalQrVisible?(s.portalQrIndex===1?0:1):0;s.portalQrVisible=true;save();render();break;
 case'portalcheck':break;
-case'guardianactivate':if(!s.guardianLucaActive){s.guardianLucaActive=true;save();document.querySelector('.guardian-luca-light')?.classList.add('is-on')}break;
+case'guardianactivate':s.guardianLucaActive=!s.guardianLucaActive;save();document.querySelector('.guardian-luca-light')?.classList.toggle('is-on',s.guardianLucaActive);break;
 case'guardianopen':drawGuardians();break;
 case'guardian':if(guardianNames[n])modal('Custode · '+guardianNames[n],'<p>Contattalo su WhatsApp dal tuo telefono. Usa le parole dedotte dagli indizi, senza svelargli quelle degli altri custodi.</p>'+' '+'<button class="btn" data-act="guardianopen">Vai al terminale</button>');break;
 case'guardiancheck':if(guardianValid(s.guardianTokens)){add('guardianSeal');mark('guardians');unlock('guardians');log('La frase dei cinque custodi ha aperto la porta.');save();close();enter('guardians')}else feedback('La frase non è corretta. Controlla le cinque parole e il loro ordine.');break;

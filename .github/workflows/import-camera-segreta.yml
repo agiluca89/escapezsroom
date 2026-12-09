@@ -1,0 +1,23 @@
+name: Import Camera segreta
+on:
+  push:
+    paths:
+      - '.github/workflows/import-camera-segreta.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover original image and verify exact bytes
+        run: |
+          curl --fail --location --max-time 25 'https://inner-cat-cycle.wpcomstaging.com/wp-content/uploads/2026/12/escapezsroom-camera-segreta.webp' -o /tmp/camera-segreta.webp
+          echo 'bb604ed020a028f9eed99a5044bbb2d5f7c15942d7bf64c0f623f9ec4dda1f75  /tmp/camera-segreta.webp' | sha256sum -c -
+          mkdir -p assets
+          cp /tmp/camera-segreta.webp assets/camera-segreta.webp
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/camera-segreta.webp
+          git commit -m 'Add Camera segreta original WebP'
+          git push

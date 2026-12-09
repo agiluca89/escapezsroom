@@ -1097,7 +1097,7 @@ case 'escape':
 case 'portal':
  s.portalSelections=portalCorrect.slice();openPortalCabinet();openPortalRight();break;
 case 'guardians':
- s.guardianTokens=[...guardianOrder];add('guardianSeal');mark('guardians');unlock('guardians');s.guardianMoves=[...guardianRitual];s.guardianConfirmedSequence=[...guardianRitual];s.guardianLightSequence=[0,3,4];s.guardianRitualSolved=true;guardianAnimating=false;clearTimeout(guardianAnimationTimer);break;
+ s.guardianTokens=[...guardianOrder];add('guardianSeal');mark('guardians');unlock('guardians');guardianResetRitual();save();close();render();s.guardianMoves=[...guardianRitual];s.guardianLightSequence=[0,3,4];act('guardiansequenceconfirm');return;
 case 'layers':
  s.layersLampOff=true;s.layersChestOpened=true;s.layersGearTaken=true;s.layersGearInstalled=true;s.layersScrollSolved=true;s.layersCompassAngle=compassTarget;s.layersRightDrawerOpened=true;consumeKey('layersGear');s.layerTransform={...layerTarget};s.layerWord=layerAnswer;add('layerSeal');mark('layers');unlock('final');break;
 case 'final':

@@ -473,7 +473,7 @@ document.addEventListener('dragstart',e=>{if(e.target.closest('.scene.zoomable')
 
 const guardianNames=['Luca','Serena','Jacopo','Federico','Andrea'];
 const guardianContacts={Serena:'Puzzle',Federico:'Logica',Jacopo:'Musica',Andrea:'Intelletto',Luca:'Fascino'};
-const guardianOrder=['','','','','']; // Waiting for the organizer's five-word reply phrase.
+const guardianOrder=['NESSUN','SEGRETO','SOPRAVVIVE','ALLA','CONOSCENZA'];
 function guardianNormalize(v){return String(v||'').trim().normalize('NFC').toLocaleUpperCase('it-IT')}
 function guardianPhraseReady(){return guardianOrder.length===5&&guardianOrder.every(v=>guardianNormalize(v).length>0)}
 function guardianValid(a){return guardianPhraseReady()&&Array.isArray(a)&&a.length===5&&a.every((v,i)=>guardianNormalize(v)===guardianNormalize(guardianOrder[i]))}

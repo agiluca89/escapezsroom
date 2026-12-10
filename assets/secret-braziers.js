@@ -140,12 +140,21 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
        v.save();v.translate(837,445);v.rotate(turn*Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
      }else{
        // Keep the entire photographic door visible; swing only a few degrees.
-       v.save();v.shadowColor='#ffda78';v.shadowBlur=30*open;v.fillStyle='#fff9df';v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.fill();v.restore();
+       v.save();v.shadowColor='#ffda78';v.shadowBlur=65*open;v.fillStyle='#ffffff';v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.fill();v.restore();
        v.save();v.translate(1159,445);v.scale(1-.055*open,1+.012*open);
        v.shadowColor='#38200c';v.shadowBlur=3;v.shadowOffsetX=-5*open;
        v.drawImage(door,-652,-330,660,660);
        v.shadowBlur=0;v.shadowOffsetX=0;v.translate(-322,0);v.rotate(Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
-       v.save();v.globalAlpha=.55*open;v.globalCompositeOperation='screen';const floor=v.createRadialGradient(635,778,0,635,778,155);floor.addColorStop(0,'#e9ad45');floor.addColorStop(1,'transparent');v.translate(0,778);v.scale(1,.24);v.translate(0,-778);v.fillStyle=floor;v.fillRect(470,620,330,320);v.restore();
+       // Divine light: soft volumetric rays and a brilliant exposed crescent.
+       v.save();v.globalCompositeOperation='screen';v.globalAlpha=open*.85;
+       const aura=v.createRadialGradient(520,445,5,520,445,230);aura.addColorStop(0,'rgba(255,255,245,.95)');aura.addColorStop(.24,'rgba(255,224,140,.55)');aura.addColorStop(1,'rgba(255,200,90,0)');
+       v.fillStyle=aura;v.fillRect(290,215,460,460);
+       for(const [x,y,spread] of [[205,130,38],[100,360,48],[140,670,55],[340,900,42]]){
+         const ray=v.createLinearGradient(520,445,x,y);ray.addColorStop(0,'rgba(255,250,218,.65)');ray.addColorStop(1,'rgba(255,230,160,0)');v.fillStyle=ray;v.beginPath();v.moveTo(530,445);v.lineTo(x,y-spread);v.lineTo(x,y+spread);v.closePath();v.fill();
+       }
+       v.restore();
+       v.save();v.globalCompositeOperation='screen';v.globalAlpha=open;v.shadowColor='#fff2ae';v.shadowBlur=42;v.strokeStyle='#ffffef';v.lineWidth=7;v.beginPath();v.ellipse(837,445,322,326,0,Math.PI*.56,Math.PI*1.44);v.stroke();v.restore();
+       v.save();v.globalAlpha=.8*open;v.globalCompositeOperation='screen';const floor=v.createRadialGradient(635,778,0,635,778,155);floor.addColorStop(0,'#e9ad45');floor.addColorStop(1,'transparent');v.translate(0,778);v.scale(1,.24);v.translate(0,-778);v.fillStyle=floor;v.fillRect(470,620,330,320);v.restore();
      }
      if(ms<5000)vaultFrame=requestAnimationFrame(draw);
    }

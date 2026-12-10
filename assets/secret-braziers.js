@@ -129,21 +129,13 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
    const cut=(cx,cy,r)=>{const c=makeCanvas(2*r,2*r),q=c.getContext('2d');q.beginPath();q.arc(r,r,r,0,Math.PI*2);q.clip();q.drawImage(img,0,0,1648,928);return c};
    function disk(cx,cy,r){const c=makeCanvas(r*2,r*2),q=c.getContext('2d');q.beginPath();q.arc(r,r,r,0,Math.PI*2);q.clip();q.drawImage(img,-cx+r,-cy+r,1648,928);return c}
    // Rotate the photographed metal only, with feathered edges and fixed axle caps.
-   function metalDisk(cx,cy,r){return disk(cx,cy,r)}
-   function gearSprite(r,n,cx,cy){const c=makeCanvas(r*2+4,r*2+4),q=c.getContext('2d');q.translate(r+2,r+2);
-     const bronze=q.createLinearGradient(-r,-r,r,r);bronze.addColorStop(0,'#e1b979');bronze.addColorStop(.28,'#9b6b32');bronze.addColorStop(.55,'#d0a15e');bronze.addColorStop(1,'#56371b');
-     q.beginPath();for(let i=0;i<n*4;i++){const a=i*Math.PI*2/(n*4),rr=r*(i%4===1||i%4===2?1:.84);q.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}q.closePath();
-     q.moveTo(r*.62,0);q.arc(0,0,r*.62,0,Math.PI*2,true);q.fillStyle=bronze;q.fill('evenodd');q.strokeStyle='#4b301a';q.lineWidth=1.5;q.stroke();
-     for(let i=0;i<5;i++){q.save();q.rotate(i*Math.PI*2/5);q.fillStyle=bronze;q.fillRect(r*.13,-r*.09,r*.57,r*.18);q.restore()}
-     q.beginPath();q.arc(0,0,r*.24,0,Math.PI*2);q.fillStyle=bronze;q.fill();q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.88;q.drawImage(img,(cx-r)*img.naturalWidth/1648,(cy-r)*img.naturalHeight/928,2*r*img.naturalWidth/1648,2*r*img.naturalHeight/928,2,2,2*r,2*r);q.globalAlpha=1;q.globalCompositeOperation='source-over';return c}
-   const wheel=metalDisk(837,445,149),hub=metalDisk(837,445,18),gears=[[750,282,37,1],[648,385,38,-1],[661,519,48,1],[750,613,37,-1]].map(([x,y,r,d])=>({x,y,r,d,c:gearSprite(r,Math.round(r*.43),x,y),hub:metalDisk(x,y,Math.round(r*.16))}));
-   function rotateMetal(ctx,c,x,y,r,angle,cap){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(c,-c.width/2,-c.height/2);ctx.restore();if(cap)ctx.drawImage(cap,x-cap.width/2,y-cap.height/2)}
-   function mechanism(ctx,turn,ox=0,oy=0){const drive=turn*Math.PI/2,travel=149*drive;for(const g of gears){const x=g.x+ox,y=g.y+oy;ctx.save();ctx.beginPath();ctx.arc(x,y,g.r+1,0,Math.PI*2);ctx.clip();const shade=ctx.createRadialGradient(x,y,0,x,y,g.r+1);shade.addColorStop(0,'#392718');shade.addColorStop(.8,'#49321e');shade.addColorStop(1,'#765331');ctx.fillStyle=shade;ctx.fillRect(x-g.r-1,y-g.r-1,2*g.r+2,2*g.r+2);ctx.restore();rotateMetal(ctx,g.c,x,y,g.r,g.d*travel/g.r,g.hub)}rotateMetal(ctx,wheel,837+ox,445+oy,149,drive,hub)}
+   // Preserve the original photographed mechanism without artificial rotating patches.
+   function mechanism(ctx,turn,ox=0,oy=0){}
    const door=makeCanvas(660,660),d=door.getContext('2d');d.beginPath();d.ellipse(330,330,322,326,0,0,Math.PI*2);d.clip();d.drawImage(img,-507,-115,1648,928);
    const startTime=performance.now();
    function draw(t){
      if(!scene.isConnected)return;
-     const ms=instant||reduced?5000:t-startTime,turn=smooth(0,2700,ms),open=smooth(2750,5000,ms);
+     const ms=instant||reduced?5000:t-startTime,turn=smooth(0,2700,ms),open=smooth(250,2500,ms);
      v.clearRect(0,0,1648,928);
      if(open===0){
        mechanism(v,turn);
@@ -179,7 +171,7 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
        v.save();v.globalCompositeOperation='screen';v.globalAlpha=open;v.shadowColor='#fff2ae';v.shadowBlur=42;v.strokeStyle='#ffffef';v.lineWidth=7;v.beginPath();v.ellipse(837,445,322,326,0,Math.PI*.56,Math.PI*1.44);v.stroke();v.restore();
        v.save();v.globalAlpha=.8*open;v.globalCompositeOperation='screen';const floor=v.createRadialGradient(635,778,0,635,778,155);floor.addColorStop(0,'#e9ad45');floor.addColorStop(1,'transparent');v.translate(0,778);v.scale(1,.24);v.translate(0,-778);v.fillStyle=floor;v.fillRect(470,620,330,320);v.restore();
      }
-     if(ms<5000)vaultFrame=requestAnimationFrame(draw);
+     if(ms<2500)vaultFrame=requestAnimationFrame(draw);
    }
    draw(startTime);
  }

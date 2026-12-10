@@ -144,10 +144,19 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
      }else{
        // Keep the entire photographic door visible; swing only a few degrees.
        v.save();v.shadowColor='#ffda78';v.shadowBlur=65*open;v.fillStyle='#ffffff';v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.fill();v.restore();
-       v.save();v.translate(1159,445);v.scale(1-.055*open,1+.012*open);
-       v.shadowColor='#38200c';v.shadowBlur=3;v.shadowOffsetX=-5*open;
+       // Outward swing on the right hinge: solid bronze edge behind the photographic face.
+       v.save();v.translate(1159,445);
+       const sx=1-.065*open,sy=1+.025*open;
+       v.scale(sx,sy);
+       const thickness=13*open;
+       const bronze=v.createLinearGradient(-652,0,-610,0);bronze.addColorStop(0,'#2d1a0c');bronze.addColorStop(.28,'#b88a49');bronze.addColorStop(.6,'#73502b');bronze.addColorStop(1,'#362213');
+       v.fillStyle=bronze;v.beginPath();v.ellipse(-322-thickness,0,322,326,0,0,Math.PI*2);v.fill();
+       v.save();v.translate(-thickness,0);v.globalAlpha=.65;v.drawImage(door,-652,-330,660,660);v.restore();
+       v.shadowColor='#38200c';v.shadowBlur=5;v.shadowOffsetX=-4*open;
        v.drawImage(door,-652,-330,660,660);
-       v.shadowBlur=0;v.shadowOffsetX=0;mechanism(v,1,-1159,-445);v.restore();
+       v.shadowBlur=0;v.shadowOffsetX=0;mechanism(v,1,-1159,-445);
+       v.strokeStyle='rgba(255,215,145,.65)';v.lineWidth=2;v.beginPath();v.ellipse(-322,0,322,326,0,Math.PI*.57,Math.PI*1.43);v.stroke();
+       v.restore();
        // Divine light: soft volumetric rays and a brilliant exposed crescent.
        v.save();v.globalCompositeOperation='screen';v.globalAlpha=open*.85;
        const aura=v.createRadialGradient(520,445,5,520,445,230);aura.addColorStop(0,'rgba(255,255,245,.95)');aura.addColorStop(.24,'rgba(255,224,140,.55)');aura.addColorStop(1,'rgba(255,200,90,0)');

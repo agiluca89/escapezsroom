@@ -132,7 +132,7 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
    function metalDisk(cx,cy,r){const c=disk(cx,cy,r),q=c.getContext('2d');q.globalCompositeOperation='destination-in';const g=q.createRadialGradient(r,r,r-3,r,r,r);g.addColorStop(0,'#fff');g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,r*2,r*2);return c}
    const wheel=metalDisk(837,445,149),hub=metalDisk(837,445,18),gears=[[750,282,37,1],[648,385,38,-1],[661,519,48,1],[750,613,37,-1]].map(([x,y,r,d])=>({x,y,r,d,c:metalDisk(x,y,r),hub:metalDisk(x,y,Math.round(r*.16))}));
    function rotateMetal(ctx,c,x,y,r,angle,cap){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(c,-r,-r);ctx.restore();if(cap)ctx.drawImage(cap,x-cap.width/2,y-cap.height/2)}
-   function mechanism(ctx,turn,ox=0,oy=0){for(const g of gears)rotateMetal(ctx,g.c,g.x+ox,g.y+oy,g.r,g.d*turn*Math.PI*2*37/g.r,g.hub);rotateMetal(ctx,wheel,837+ox,445+oy,149,turn*Math.PI/2,hub)}
+   function mechanism(ctx,turn,ox=0,oy=0){const drive=turn*Math.PI/2;const travel=149*drive;for(const g of gears)rotateMetal(ctx,g.c,g.x+ox,g.y+oy,g.r,g.d*travel/g.r,g.hub);rotateMetal(ctx,wheel,837+ox,445+oy,149,drive,hub)}
    const door=makeCanvas(660,660),d=door.getContext('2d');d.beginPath();d.ellipse(330,330,322,326,0,0,Math.PI*2);d.clip();d.drawImage(img,-507,-115,1648,928);
    const startTime=performance.now();
    function draw(t){

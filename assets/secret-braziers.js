@@ -149,9 +149,14 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
        v.save();v.globalCompositeOperation='screen';v.globalAlpha=open*.85;
        const aura=v.createRadialGradient(520,445,5,520,445,230);aura.addColorStop(0,'rgba(255,255,245,.95)');aura.addColorStop(.24,'rgba(255,224,140,.55)');aura.addColorStop(1,'rgba(255,200,90,0)');
        v.fillStyle=aura;v.fillRect(290,215,460,460);
-       for(const [x,y,spread] of [[205,130,38],[100,360,48],[140,670,55],[340,900,42]]){
-         const ray=v.createLinearGradient(520,445,x,y);ray.addColorStop(0,'rgba(255,250,218,.65)');ray.addColorStop(1,'rgba(255,230,160,0)');v.fillStyle=ray;v.beginPath();v.moveTo(530,445);v.lineTo(x,y-spread);v.lineTo(x,y+spread);v.closePath();v.fill();
+       // Feathered volumetric shafts: no hard triangular edges.
+       const mist=makeCanvas(760,928),m=mist.getContext('2d');
+       for(const [sx,sy,x,y,width,strength] of [[532,280,130,40,58,.17],[520,365,0,245,80,.23],[518,450,0,455,96,.26],[524,535,35,720,82,.19],[550,650,290,928,65,.14]]){
+         const dx=x-sx,dy=y-sy,len=Math.hypot(dx,dy);m.save();m.translate(sx,sy);m.rotate(Math.atan2(dy,dx));
+         for(let j=0;j<36;j++){const u=j/36,w=5+width*u;const g=m.createLinearGradient(0,-w,0,w);g.addColorStop(0,'rgba(255,235,180,0)');g.addColorStop(.5,'rgba(255,245,212,'+(strength*Math.pow(1-u,1.4))+')');g.addColorStop(1,'rgba(255,235,180,0)');m.fillStyle=g;m.fillRect(len*u,-w,len/36+1,w*2)}
+         m.restore();
        }
+       v.save();v.filter='blur(12px)';v.drawImage(mist,0,0);v.restore();
        v.restore();
        v.save();v.globalCompositeOperation='screen';v.globalAlpha=open;v.shadowColor='#fff2ae';v.shadowBlur=42;v.strokeStyle='#ffffef';v.lineWidth=7;v.beginPath();v.ellipse(837,445,322,326,0,Math.PI*.56,Math.PI*1.44);v.stroke();v.restore();
        v.save();v.globalAlpha=.8*open;v.globalCompositeOperation='screen';const floor=v.createRadialGradient(635,778,0,635,778,155);floor.addColorStop(0,'#e9ad45');floor.addColorStop(1,'transparent');v.translate(0,778);v.scale(1,.24);v.translate(0,-778);v.fillStyle=floor;v.fillRect(470,620,330,320);v.restore();

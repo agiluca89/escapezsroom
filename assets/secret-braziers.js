@@ -128,7 +128,11 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
    v.setTransform(W/1648,0,0,H/928,0,0);
    const cut=(cx,cy,r)=>{const c=makeCanvas(2*r,2*r),q=c.getContext('2d');q.beginPath();q.arc(r,r,r,0,Math.PI*2);q.clip();q.drawImage(img,0,0,1648,928);return c};
    function disk(cx,cy,r){const c=makeCanvas(r*2,r*2),q=c.getContext('2d');q.beginPath();q.arc(r,r,r,0,Math.PI*2);q.clip();q.drawImage(img,-cx+r,-cy+r,1648,928);return c}
-   const wheel=disk(837,445,149),gears=[[750,282,37,1],[648,385,38,-1],[661,519,48,1],[750,613,37,-1]].map(([x,y,r,d])=>({x,y,r,d,c:disk(x,y,r)}));
+   // Rotate the photographed metal only, with feathered edges and fixed axle caps.
+   function metalDisk(cx,cy,r){const c=disk(cx,cy,r),q=c.getContext('2d');q.globalCompositeOperation='destination-in';const g=q.createRadialGradient(r,r,r-3,r,r,r);g.addColorStop(0,'#fff');g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,r*2,r*2);return c}
+   const wheel=metalDisk(837,445,149),hub=metalDisk(837,445,18),gears=[[750,282,37,1],[648,385,38,-1],[661,519,48,1],[750,613,37,-1]].map(([x,y,r,d])=>({x,y,r,d,c:metalDisk(x,y,r),hub:metalDisk(x,y,Math.round(r*.16))}));
+   function rotateMetal(ctx,c,x,y,r,angle,cap){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(c,-r,-r);ctx.restore();if(cap)ctx.drawImage(cap,x-cap.width/2,y-cap.height/2)}
+   function mechanism(ctx,turn,ox=0,oy=0){for(const g of gears)rotateMetal(ctx,g.c,g.x+ox,g.y+oy,g.r,g.d*turn*Math.PI*2*37/g.r,g.hub);rotateMetal(ctx,wheel,837+ox,445+oy,149,turn*Math.PI/2,hub)}
    const door=makeCanvas(660,660),d=door.getContext('2d');d.beginPath();d.ellipse(330,330,322,326,0,0,Math.PI*2);d.clip();d.drawImage(img,-507,-115,1648,928);
    const startTime=performance.now();
    function draw(t){
@@ -136,15 +140,14 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
      const ms=instant||reduced?5000:t-startTime,turn=smooth(0,2700,ms),open=smooth(2750,5000,ms);
      v.clearRect(0,0,1648,928);
      if(open===0){
-       for(const g of gears){v.save();v.translate(g.x,g.y);v.rotate(g.d*turn*Math.PI*2);v.drawImage(g.c,-g.r,-g.r);v.restore()}
-       v.save();v.translate(837,445);v.rotate(turn*Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
+       mechanism(v,turn);
      }else{
        // Keep the entire photographic door visible; swing only a few degrees.
        v.save();v.shadowColor='#ffda78';v.shadowBlur=65*open;v.fillStyle='#ffffff';v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.fill();v.restore();
        v.save();v.translate(1159,445);v.scale(1-.055*open,1+.012*open);
        v.shadowColor='#38200c';v.shadowBlur=3;v.shadowOffsetX=-5*open;
        v.drawImage(door,-652,-330,660,660);
-       v.shadowBlur=0;v.shadowOffsetX=0;v.translate(-322,0);v.rotate(Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
+       v.shadowBlur=0;v.shadowOffsetX=0;mechanism(v,1,-1159,-445);v.restore();
        // Divine light: soft volumetric rays and a brilliant exposed crescent.
        v.save();v.globalCompositeOperation='screen';v.globalAlpha=open*.85;
        const aura=v.createRadialGradient(520,445,5,520,445,230);aura.addColorStop(0,'rgba(255,255,245,.95)');aura.addColorStop(.24,'rgba(255,224,140,.55)');aura.addColorStop(1,'rgba(255,200,90,0)');

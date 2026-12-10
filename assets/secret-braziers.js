@@ -139,10 +139,21 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
        for(const g of gears){v.save();v.translate(g.x,g.y);v.rotate(g.d*turn*Math.PI*2);v.drawImage(g.c,-g.r,-g.r);v.restore()}
        v.save();v.translate(837,445);v.rotate(turn*Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
      }else{
+       // Right-hand hinge: a narrow outward swing, with perspective enlargement at the free edge.
+       const hinge=1159,angle=.095*open,depth=24*open;
        v.save();v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.clip();
-       v.fillStyle='#100b07';v.fillRect(507,115,660,660);
-       const glow=v.createRadialGradient(530,445,3,565,445,240);glow.addColorStop(0,'#fff5b4');glow.addColorStop(.24,'#e8a43c');glow.addColorStop(1,'#100b07');v.fillStyle=glow;v.fillRect(507,115,660,660);v.restore();
-       v.save();v.translate(1167,115);v.scale(1-.14*open,1);v.drawImage(door,-660,0);v.translate(-330,330);v.rotate(Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
+       v.fillStyle='#fffef4';v.fillRect(507,115,660,660);v.restore();
+       v.save();v.globalCompositeOperation='screen';v.shadowColor='#ffd477';v.shadowBlur=38*open;v.strokeStyle='rgba(255,235,166,'+(.92*open)+')';v.lineWidth=12*open;v.beginPath();v.ellipse(837,445,322,326,0,Math.PI*2);v.stroke();v.restore();
+       // Project vertical strips of the photographed door onto a hinged plane.
+       const face=makeCanvas(660,660),f=face.getContext('2d');f.drawImage(door,0,0);f.save();f.translate(330,330);f.rotate(Math.PI/2);f.drawImage(wheel,-149,-149);f.restore();
+       function project(x){const dist=660-x,scale=1+angle*dist/660;return {x:hinge-(660-x)*Math.cos(angle)/scale+depth*(1-x/660),scale}}
+       // Dark bronze thickness behind the free edge.
+       v.save();v.fillStyle='#67401e';v.shadowColor='#30170a';v.shadowBlur=5;
+       const p=project(0);v.beginPath();v.ellipse((p.x+hinge)/2-depth*.5,445,(hinge-p.x)/2,326*(1+angle*.5),0,0,Math.PI*2);v.fill();v.restore();
+       // A bright rim behind the projected door, visible around the opening.
+       v.save();v.shadowColor='#fff2a1';v.shadowBlur=28*open;v.strokeStyle='#fffdf1';v.lineWidth=5*open;v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.stroke();v.restore();
+       for(let x=0;x<660;x+=2){const p=project(x),q=project(Math.min(660,x+2));v.drawImage(face,x,0,Math.min(2,660-x),660,p.x,445-330*p.scale,Math.max(.5,q.x-p.x+.6),660*p.scale)}
+       v.save();v.globalCompositeOperation='screen';v.globalAlpha=.35*open;v.shadowColor='#ffcf69';v.shadowBlur=45;v.strokeStyle='#fff4c2';v.lineWidth=3;v.beginPath();v.ellipse(837,445,325,329,0,Math.PI*.52,Math.PI*1.48);v.stroke();v.restore();
        v.save();v.globalAlpha=.55*open;v.globalCompositeOperation='screen';const floor=v.createRadialGradient(635,778,0,635,778,155);floor.addColorStop(0,'#e9ad45');floor.addColorStop(1,'transparent');v.translate(0,778);v.scale(1,.24);v.translate(0,-778);v.fillStyle=floor;v.fillRect(470,620,330,320);v.restore();
      }
      if(ms<5000)vaultFrame=requestAnimationFrame(draw);

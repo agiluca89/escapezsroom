@@ -25,19 +25,15 @@ function prepare(source,p){
  for(let i=0;i<w;i++)rim[i]=rimAt(p,x+i);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
    const X=x+i,Y=y+j,k=(j*w+i)*4,r=rim[i];
-   const rise=clamp((r-Y)/Math.max(1,r-p.top),0,1);
-   const half=(p.right-p.left)*.5,center=(p.left+p.right)*.5;
-   const span=half*(1-.38*rise);
-   const shape=(1-smooth(span*.66,span+12,Math.abs(X-center)))*smooth(p.top-4,p.top+35,Y)*(1-smooth(r-2,r+1,Y));
-   const red=original.data[k],green=original.data[k+1],blue=original.data[k+2];
-   const bright=smooth(125,215,red)*smooth(65,145,green);
-   const feather=shape*(.30+.70*bright);
+   // Replace the entire flame footprint, including its darker outline.
+   // The blend is independent of the original flame brightness.
+   const feather=smooth(p.left-22,p.left+8,X)*(1-smooth(p.right-8,p.right+22,X))*smooth(p.top-30,p.top+12,Y)*(1-smooth(r-1,r+1,Y));
    const edge=Math.min(p.x===0?1:smooth(0,35,i),p.x+w===W?1:smooth(0,35,w-1-i),smooth(0,40,j),p.y+h===H?1:smooth(0,40,h-1-j));
    const glow=Math.exp(-.5*((X-p.cx)**2/p.rx**2+(Y-p.cy)**2/p.ry**2))*edge;
    const refl=Math.exp(-.5*((X-fx)**2/frx**2+(Y-fy)**2/fry**2))*edge*smooth(745,800,Y);
    for(let c=0;c<3;c++){
-     const v=original.data[k+c]*(1-feather)+clone.data[k+c]*(c===0?1.12:c===1?1.03:.91)*feather;
-     off.data[k+c]=v*(1-glow*(c===0?.34:c===1?.29:.12)-refl*(c===0?.28:c===1?.24:.12));
+     const v=original.data[k+c]*(1-feather)+clone.data[k+c]*(c===0?1.18:c===1?1.12:1.04)*feather;
+     off.data[k+c]=v*(1-glow*(1-feather)*(c===0?.34:c===1?.29:.12)-refl*(c===0?.28:c===1?.24:.12));
    }
    off.data[k+3]=255;
    if(j<moving.height){

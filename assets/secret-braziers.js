@@ -25,12 +25,18 @@ function prepare(source,p){
  for(let i=0;i<w;i++)rim[i]=rimAt(p,x+i);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
    const X=x+i,Y=y+j,k=(j*w+i)*4,r=rim[i];
-   const feather=smooth(p.left-12,p.left+4,X)*(1-smooth(p.right-4,p.right+12,X))*smooth(p.top,p.top+30,Y)*(1-smooth(r-2,r+1,Y));
-   const edge=Math.min(smooth(0,12,i),smooth(0,12,w-1-i),smooth(0,12,j));
+   const rise=clamp((r-Y)/Math.max(1,r-p.top),0,1);
+   const half=(p.right-p.left)*.5,center=(p.left+p.right)*.5;
+   const span=half*(1-.38*rise);
+   const shape=(1-smooth(span*.66,span+12,Math.abs(X-center)))*smooth(p.top-4,p.top+35,Y)*(1-smooth(r-2,r+1,Y));
+   const red=original.data[k],green=original.data[k+1],blue=original.data[k+2];
+   const bright=smooth(125,215,red)*smooth(65,145,green);
+   const feather=shape*(.30+.70*bright);
+   const edge=Math.min(p.x===0?1:smooth(0,35,i),p.x+w===W?1:smooth(0,35,w-1-i),smooth(0,40,j),p.y+h===H?1:smooth(0,40,h-1-j));
    const glow=Math.exp(-.5*((X-p.cx)**2/p.rx**2+(Y-p.cy)**2/p.ry**2))*edge;
    const refl=Math.exp(-.5*((X-fx)**2/frx**2+(Y-fy)**2/fry**2))*edge*smooth(745,800,Y);
    for(let c=0;c<3;c++){
-     const v=original.data[k+c]*(1-feather)+clone.data[k+c]*.94*feather;
+     const v=original.data[k+c]*(1-feather)+clone.data[k+c]*(c===0?1.12:c===1?1.03:.91)*feather;
      off.data[k+c]=v*(1-glow*(c===0?.34:c===1?.29:.12)-refl*(c===0?.28:c===1?.24:.12));
    }
    off.data[k+3]=255;
@@ -67,16 +73,18 @@ function paint(a,lit,t,phase,level=lit?1:0){
 }
 window.mountSecretBraziers=function(scene,states,onChange){
  if(!scene)return;const img=scene.querySelector('img');if(!img)return;
+ let surface=null,surfaceCtx=null;
  const buttons=[],patches=[],levels=states.map(Number),starts=levels.slice(),times=states.map(()=>0);
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let frame=0,last=0,ready=false;
  function sync(i){buttons[i].setAttribute('aria-pressed',String(states[i]));buttons[i].setAttribute('aria-label',(states[i]?'Spegni':'Accendi')+' il braciere '+(i+1))}
+ function drawPatch(i){const a=patches[i];surfaceCtx.drawImage(a.canvas,a.p.x,a.p.y)}
  function tick(t){
    if(!scene.isConnected){frame=0;return}
    if(t-last>=32){last=t;for(let i=0;i<4;i++){
      const target=Number(states[i]),old=levels[i];
      levels[i]=reduced?target:starts[i]+(target-starts[i])*smooth(0,240,t-times[i]);
-     if(levels[i]>0||old!==levels[i])paint(patches[i],states[i],reduced?0:t,i*1.73,levels[i]);
+     if(levels[i]>0||old!==levels[i]){paint(patches[i],states[i],reduced?0:t,i*1.73,levels[i]);drawPatch(i)}
    }}
    frame=(!reduced&&(states.some(Boolean)||levels.some((v,i)=>v!==Number(states[i]))))?requestAnimationFrame(tick):0;
  }
@@ -85,11 +93,11 @@ window.mountSecretBraziers=function(scene,states,onChange){
    try{
      const full=makeCanvas(W,H),ctx=full.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,W,H);
      for(const p of fires)patches.push(prepare(ctx,p));
-     for(let i=0;i<4;i++){const p=fires[i],a=patches[i];a.canvas.className='secret-brazier-patch';pos(a.canvas,p.x,p.y,p.w,p.h);scene.appendChild(a.canvas);paint(a,states[i],0,i*1.73,levels[i]);buttons[i].disabled=false}
+     surface=full;surfaceCtx=ctx;surface.className='secret-brazier-patch';pos(surface,0,0,W,H);scene.appendChild(surface);for(let i=0;i<4;i++){const a=patches[i];paint(a,states[i],0,i*1.73,levels[i]);drawPatch(i);buttons[i].disabled=false}
      ready=true;if(!reduced&&states.some(Boolean))frame=requestAnimationFrame(tick);
-   }catch(e){console.error('Secret braziers:',e);for(const p of patches)p.canvas.remove()}
+   }catch(e){console.error('Secret braziers:',e);surface?.remove()}
  }
- fires.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit';b.disabled=true;pos(b,...p.hit);buttons.push(b);sync(i);b.addEventListener('click',()=>{starts[i]=levels[i];times[i]=performance.now();states[i]=!states[i];sync(i);onChange(states.slice());if(reduced){levels[i]=Number(states[i]);paint(patches[i],states[i],0,i*1.73,levels[i])}else if(!frame)frame=requestAnimationFrame(tick)});scene.appendChild(b)});
+ fires.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit';b.disabled=true;pos(b,...p.hit);buttons.push(b);sync(i);b.addEventListener('click',()=>{starts[i]=levels[i];times[i]=performance.now();states[i]=!states[i];sync(i);onChange(states.slice());if(reduced){levels[i]=Number(states[i]);paint(patches[i],states[i],0,i*1.73,levels[i]);drawPatch(i)}else if(!frame)frame=requestAnimationFrame(tick)});scene.appendChild(b)});
  if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start,{once:true});
 };
 })();

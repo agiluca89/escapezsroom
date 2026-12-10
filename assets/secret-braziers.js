@@ -114,6 +114,41 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
  const sphereButtons=[],spherePatches=[],sphereLevels=sphereStates.map(Number),sphereStarts=sphereLevels.slice(),sphereTimes=[0,0];
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let frame=0,last=0,ready=false;
+
+ // Animate photographic cutouts, keeping the outer frame and room fixed.
+ let vaultStarted=false,vaultFrame=0;
+ function checkVault(instant=false){
+   if(!ready||vaultStarted||sphereStates[0]||!sphereStates[1]||states[0]!==states[2]||states[1]!==states[3]||states[0]===states[1])return;
+   vaultStarted=true;
+   [...buttons,...sphereButtons].forEach(b=>b.disabled=true);
+   const layer=makeCanvas(W,H),v=layer.getContext('2d');
+   layer.className='secret-brazier-patch';pos(layer,0,0,W,H);layer.style.zIndex='5';scene.appendChild(layer);
+   const original=makeCanvas(W,H),o=original.getContext('2d');o.drawImage(img,0,0,W,H);
+   // Coordinates are normalized from the photographed door.
+   v.setTransform(W/1648,0,0,H/928,0,0);
+   const cut=(cx,cy,r)=>{const c=makeCanvas(2*r,2*r),q=c.getContext('2d');q.beginPath();q.arc(r,r,r,0,Math.PI*2);q.clip();q.drawImage(img,0,0,1648,928);return c};
+   function disk(cx,cy,r){const c=makeCanvas(r*2,r*2),q=c.getContext('2d');q.beginPath();q.arc(r,r,r,0,Math.PI*2);q.clip();q.drawImage(img,-cx+r,-cy+r,1648,928);return c}
+   const wheel=disk(837,445,149),gears=[[750,282,37,1],[648,385,38,-1],[661,519,48,1],[750,613,37,-1]].map(([x,y,r,d])=>({x,y,r,d,c:disk(x,y,r)}));
+   const door=makeCanvas(660,660),d=door.getContext('2d');d.beginPath();d.ellipse(330,330,322,326,0,0,Math.PI*2);d.clip();d.drawImage(img,-507,-115,1648,928);
+   const startTime=performance.now();
+   function draw(t){
+     if(!scene.isConnected)return;
+     const ms=instant||reduced?5000:t-startTime,turn=smooth(0,2700,ms),open=smooth(2750,5000,ms);
+     v.clearRect(0,0,1648,928);
+     if(open===0){
+       for(const g of gears){v.save();v.translate(g.x,g.y);v.rotate(g.d*turn*Math.PI*2);v.drawImage(g.c,-g.r,-g.r);v.restore()}
+       v.save();v.translate(837,445);v.rotate(turn*Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
+     }else{
+       v.save();v.beginPath();v.ellipse(837,445,322,326,0,0,Math.PI*2);v.clip();
+       v.fillStyle='#100b07';v.fillRect(507,115,660,660);
+       const glow=v.createRadialGradient(530,445,3,565,445,240);glow.addColorStop(0,'#fff5b4');glow.addColorStop(.24,'#e8a43c');glow.addColorStop(1,'#100b07');v.fillStyle=glow;v.fillRect(507,115,660,660);v.restore();
+       v.save();v.translate(1167,115);v.scale(1-.14*open,1);v.drawImage(door,-660,0);v.translate(-330,330);v.rotate(Math.PI/2);v.drawImage(wheel,-149,-149);v.restore();
+       v.save();v.globalAlpha=.55*open;v.globalCompositeOperation='screen';const floor=v.createRadialGradient(635,778,0,635,778,155);floor.addColorStop(0,'#e9ad45');floor.addColorStop(1,'transparent');v.translate(0,778);v.scale(1,.24);v.translate(0,-778);v.fillStyle=floor;v.fillRect(470,620,330,320);v.restore();
+     }
+     if(ms<5000)vaultFrame=requestAnimationFrame(draw);
+   }
+   draw(startTime);
+ }
  function sync(i){buttons[i].setAttribute('aria-pressed',String(states[i]));buttons[i].setAttribute('aria-label',(states[i]?'Spegni':'Accendi')+' il braciere '+(i+1))}
  function syncSphere(i){sphereButtons[i].setAttribute('aria-pressed',String(sphereStates[i]));sphereButtons[i].setAttribute('aria-label',(sphereStates[i]?'Spegni':'Accendi')+' la sfera della statua di '+spheres[i].name)}
  function drawPatch(i){const a=patches[i];surfaceCtx.drawImage(a.canvas,a.p.x,a.p.y)}
@@ -139,11 +174,11 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
      for(const p of spheres)spherePatches.push(prepareSphere(ctx,p));
      surface=full;surfaceCtx=ctx;surface.className='secret-brazier-patch';pos(surface,0,0,W,H);scene.appendChild(surface);for(let i=0;i<4;i++){const a=patches[i];paint(a,states[i],0,i*1.73,levels[i]);drawPatch(i);buttons[i].disabled=false}
      for(let i=0;i<2;i++){drawSphere(ctx,spherePatches[i],sphereLevels[i]);sphereButtons[i].disabled=false}
-     ready=true;if(!reduced&&states.some(Boolean))frame=requestAnimationFrame(tick);
+     ready=true;checkVault(true);if(!reduced&&states.some(Boolean))frame=requestAnimationFrame(tick);
    }catch(e){console.error('Secret braziers:',e);surface?.remove()}
  }
- fires.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit';b.disabled=true;pos(b,...p.hit);buttons.push(b);sync(i);b.addEventListener('click',()=>{starts[i]=levels[i];times[i]=performance.now();states[i]=!states[i];sync(i);onChange(states.slice());if(reduced){levels[i]=Number(states[i]);paint(patches[i],states[i],0,i*1.73,levels[i]);drawPatch(i)}else if(!frame)frame=requestAnimationFrame(tick)});scene.appendChild(b)});
- spheres.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit secret-sphere-hit';b.disabled=true;pos(b,...p.hit);sphereButtons.push(b);syncSphere(i);b.addEventListener('click',()=>{sphereStarts[i]=sphereLevels[i];sphereTimes[i]=performance.now();sphereStates[i]=!sphereStates[i];syncSphere(i);onSphereChange(sphereStates.slice());if(reduced){sphereLevels[i]=Number(sphereStates[i]);drawSphere(surfaceCtx,spherePatches[i],sphereLevels[i])}else if(!frame)frame=requestAnimationFrame(tick)});scene.appendChild(b)});
+ fires.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit';b.disabled=true;pos(b,...p.hit);buttons.push(b);sync(i);b.addEventListener('click',()=>{starts[i]=levels[i];times[i]=performance.now();states[i]=!states[i];sync(i);onChange(states.slice());if(reduced){levels[i]=Number(states[i]);paint(patches[i],states[i],0,i*1.73,levels[i]);drawPatch(i)}else if(!frame)frame=requestAnimationFrame(tick);checkVault()});scene.appendChild(b)});
+ spheres.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit secret-sphere-hit';b.disabled=true;pos(b,...p.hit);sphereButtons.push(b);syncSphere(i);b.addEventListener('click',()=>{sphereStarts[i]=sphereLevels[i];sphereTimes[i]=performance.now();sphereStates[i]=!sphereStates[i];syncSphere(i);onSphereChange(sphereStates.slice());if(reduced){sphereLevels[i]=Number(sphereStates[i]);drawSphere(surfaceCtx,spherePatches[i],sphereLevels[i])}else if(!frame)frame=requestAnimationFrame(tick);checkVault()});scene.appendChild(b)});
  if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start,{once:true});
 };
 })();

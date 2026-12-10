@@ -1,121 +1,95 @@
-/* Secret room: animate the photographed flames, not an illustrated overlay. */
+/* The original room photograph remains unchanged. Each fire has its own
+   feathered extinguished texture and a smoothly displaced photographic flame. */
 (()=>{
 'use strict';
-const specs=[
- {x:23,y:442,w:126,h:103,cx:85,top:460,base:544,half:51,hit:[4,465,151,108]},
- {x:278,y:543,w:98,h:70,cx:327,top:568,base:612,half:37,hit:[278,567,98,68]},
- {x:1275,y:543,w:98,h:70,cx:1324,top:568,base:612,half:38,hit:[1275,567,98,68]},
- {x:1507,y:442,w:132,h:103,cx:1572,top:460,base:544,half:55,hit:[1493,465,155,108]}
+const W=1672,H=941;
+const fires=[
+ {x:0,y:365,w:205,h:460,dy:108,left:20,right:141,top:440,rim:[[0,548],[35,547],[80,547],[125,549],[165,554],[205,554]],cx:83,cy:531,rx:62,ry:68,hit:[0,455,166,123],reflection:[83,830,44,125]},
+ {x:250,y:490,w:155,h:450,dy:82,left:295,right:366,top:538,rim:[[250,622],[275,622],[300,618],[330,618],[360,619],[381,622],[405,622]],cx:331,cy:607,rx:43,ry:65,hit:[275,560,107,89],reflection:[327,842,26,120]},
+ {x:1250,y:490,w:155,h:450,dy:82,left:1301,right:1376,top:538,rim:[[1250,622],[1280,622],[1300,619],[1338,618],[1365,619],[1390,622],[1405,622]],cx:1340,cy:607,rx:43,ry:65,hit:[1280,560,110,89],reflection:[1340,842,26,120]},
+ {x:1470,y:365,w:202,h:460,dy:108,left:1529,right:1653,top:440,rim:[[1470,555],[1505,555],[1540,550],[1580,548],[1620,547],[1672,547]],cx:1587,cy:531,rx:62,ry:68,hit:[1505,455,167,123],reflection:[1590,830,44,125]}
 ];
-const RW=1648,RH=928;
+// Include the reflections below the bowls without covering other objects.
+fires[0].h=H-fires[0].y;fires[3].h=H-fires[3].y;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
-const position=(el,x,y,w,h)=>Object.assign(el.style,{left:(100*x/RW)+'%',top:(100*y/RH)+'%',width:(100*w/RW)+'%',height:(100*h/RH)+'%'});
-function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function prepare(img,p){
- const sx=img.naturalWidth/RW,sy=img.naturalHeight/RH;
- const w=Math.round(p.w*sx),h=Math.round(p.h*sy),x=Math.round(p.x*sx),y=Math.round(p.y*sy);
- const c=canvas(w,h),ctx=c.getContext('2d',{willReadFrequently:true});
- ctx.drawImage(img,x,y,w,h,0,0,w,h);
- const original=ctx.getImageData(0,0,w,h),N=w*h,mask=new Float32Array(N);
- // A feathered flame-shaped mask, bounded above the metal rim.
+function smooth(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
+function rimAt(p,x){for(let i=1;i<p.rim.length;i++){const a=p.rim[i-1],b=p.rim[i];if(x<=b[0])return a[1]+(b[1]-a[1])*clamp((x-a[0])/(b[0]-a[0]),0,1)}return p.rim.at(-1)[1]}
+function pos(el,x,y,w,h){Object.assign(el.style,{left:100*x/W+'%',top:100*y/H+'%',width:100*w/W+'%',height:100*h/H+'%'})}
+function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function prepare(source,p){
+ const {x,y,w,h}=p,canvas=makeCanvas(w,h),ctx=canvas.getContext('2d',{alpha:false});
+ const original=source.getImageData(x,y,w,h),clone=source.getImageData(x,y-p.dy,w,h),off=ctx.createImageData(w,h);
+ const moving=ctx.createImageData(w,Math.min(h,Math.ceil(Math.max(...p.rim.map(a=>a[1]))-y+2)));
+ const warp=new Float32Array(w*moving.height),rim=new Float32Array(w);
+ const [fx,fy,frx,fry]=p.reflection;
+ for(let i=0;i<w;i++)rim[i]=rimAt(p,x+i);
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-   const X=p.x+i/sx,Y=p.y+j/sy,t=clamp((Y-p.top)/(p.base-p.top),0,1);
-   const width=p.half*(.48+.52*Math.pow(t,.6));
-   const center=p.cx+Math.sin(t*3.1)*2;
-   const lateral=1-smooth(width-10,width+3,Math.abs(X-center));
-   const vertical=smooth(p.top-10,p.top+7,Y);
-   const edge=Math.min(smooth(0,5,i),smooth(0,5,w-1-i));
-   mask[j*w+i]=lateral*vertical*edge;
- }
- // Reconstruct the small area behind the fire from the surrounding photograph.
- // Fixed boundary pixels preserve the pillar, statue and bowl edges.
- const src=original.data,clean=new Float32Array(N*3),next=new Float32Array(N*3);
- for(let j=0;j<h;j++){
-   let l=0,r=w-1;while(l<w-1&&mask[j*w+l]<.05)l++;while(r>0&&mask[j*w+r]<.05)r--;
-   l=Math.max(0,l-2);r=Math.min(w-1,r+2);
-   for(let i=0;i<w;i++)for(let k=0;k<3;k++){
-     const n=j*w+i,q=clamp((i-l)/Math.max(1,r-l),0,1);
-     clean[n*3+k]=mask[n]>.05?src[(j*w+l)*4+k]*(1-q)+src[(j*w+r)*4+k]*q:src[n*4+k];
+   const X=x+i,Y=y+j,k=(j*w+i)*4,r=rim[i];
+   const feather=smooth(p.left-12,p.left+4,X)*(1-smooth(p.right-4,p.right+12,X))*smooth(p.top,p.top+30,Y)*(1-smooth(r-2,r+1,Y));
+   const edge=Math.min(smooth(0,12,i),smooth(0,12,w-1-i),smooth(0,12,j));
+   const glow=Math.exp(-.5*((X-p.cx)**2/p.rx**2+(Y-p.cy)**2/p.ry**2))*edge;
+   const refl=Math.exp(-.5*((X-fx)**2/frx**2+(Y-fy)**2/fry**2))*edge*smooth(745,800,Y);
+   for(let c=0;c<3;c++){
+     const v=original.data[k+c]*(1-feather)+clone.data[k+c]*.94*feather;
+     off.data[k+c]=v*(1-glow*(c===0?.34:c===1?.29:.12)-refl*(c===0?.28:c===1?.24:.12));
+   }
+   off.data[k+3]=255;
+   if(j<moving.height){
+     // Only the hot region moves; the bowl rim, marble and statue stay fixed.
+     const red=original.data[k],green=original.data[k+1],blue=original.data[k+2];
+     const hot=smooth(135,230,red)*smooth(65,150,green)*smooth(8,45,red-blue);
+     warp[j*w+i]=Math.max(hot*.8,feather*.35)*smooth(p.left-10,p.left+12,X)*(1-smooth(p.right-12,p.right+10,X))*smooth(p.top-5,p.top+12,Y)*(1-smooth(r-9,r-2,Y));
    }
  }
- for(let step=0;step<95;step++){
-   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-     const n=j*w+i,a=n*3;
-     for(let k=0;k<3;k++){
-       if(mask[n]<.08||i===0||i===w-1||j===0){next[a+k]=src[n*4+k];continue}
-       const up=(n-w)*3+k,down=(j<h-1?n+w:n-w)*3+k;
-       next[a+k]=(clean[a-3+k]+clean[a+3+k]+clean[up]+clean[down])*.25;
-     }
+ return {canvas,ctx,original,off,moving,warp,rim,p};
+}
+function paint(a,lit,t,phase,level=lit?1:0){
+ const {ctx,original,off,moving,warp,rim,p}=a,{w,h}=p;
+ if(level<=0){ctx.putImageData(off,0,0);return}
+ ctx.putImageData(original,0,0);
+ const src=original.data,dst=moving.data,clock=t*.001;
+ const flicker=.975+.025*Math.sin(clock*10.4+phase);
+ for(let j=0;j<moving.height;j++)for(let i=0;i<w;i++){
+   const n=j*w+i,k=n*4,m=warp[n],Y=p.y+j;
+   const rise=clamp((rim[i]-Y)/Math.max(1,rim[i]-p.top),0,1);
+   const dx=m*rise*(Math.sin(clock*7.1+phase+j*.105)*8+Math.sin(clock*11.3+phase+i*.08)*3);
+   const dy=m*rise*(Math.sin(clock*6.2+phase+i*.09)*7+Math.sin(clock*9.5+phase+j*.08)*3);
+   const X=clamp(i+dx,0,w-1),V=clamp(j+dy,0,moving.height-1),x0=Math.floor(X),y0=Math.floor(V),x1=Math.min(w-1,x0+1),y1=Math.min(moving.height-1,y0+1),u=X-x0,v=V-y0;
+   for(let c=0;c<3;c++){
+     const sample=(src[(y0*w+x0)*4+c]*(1-u)+src[(y0*w+x1)*4+c]*u)*(1-v)+(src[(y1*w+x0)*4+c]*(1-u)+src[(y1*w+x1)*4+c]*u)*v;
+     const on=sample*(1-m*(1-flicker));
+     dst[k+c]=on*level+off.data[k+c]*(1-level);
    }
-   clean.set(next);
+   dst[k+3]=255;
  }
- const base=canvas(w,h),bc=base.getContext('2d'),bi=bc.createImageData(w,h);
- const flame=canvas(w,h),fc=flame.getContext('2d'),fi=fc.createImageData(w,h);
- for(let n=0;n<N;n++){
-   const a=mask[n],off=n*4;
-   for(let k=0;k<3;k++){
-     const v=src[off+k],b=Math.round(v*(1-a)+clean[n*3+k]*a);
-     bi.data[off+k]=b;
-     fi.data[off+k]=Math.max(0,v-b);
-   }
-   bi.data[off+3]=255;fi.data[off+3]=255;
- }
- bc.putImageData(bi,0,0);fc.putImageData(fi,0,0);
- return {c,ctx,base,flame,w,h};
+ if(level<1){const blended=ctx.createImageData(w,h);for(let k=0;k<blended.data.length;k++)blended.data[k]=original.data[k]*level+off.data[k]*(1-level);ctx.putImageData(blended,0,0)}
+ ctx.putImageData(moving,0,0);
 }
 window.mountSecretBraziers=function(scene,states,onChange){
- if(!scene)return;
- const img=scene.querySelector('img');if(!img)return;
- const buttons=[],patches=[];
+ if(!scene)return;const img=scene.querySelector('img');if(!img)return;
+ const buttons=[],patches=[],levels=states.map(Number),starts=levels.slice(),times=states.map(()=>0);
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let frame=0,last=0,ready=false;
- function sync(i){
-   const b=buttons[i];b.setAttribute('aria-pressed',String(states[i]));
-   b.setAttribute('aria-label',(states[i]?'Spegni':'Accendi')+' il braciere '+(i+1));
- }
- function paint(i,t){
-   const p=patches[i];if(!p)return;
-   const {ctx,base,flame,w,h}=p;
-   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(base,0,0);
-   if(!states[i])return;
-   ctx.globalCompositeOperation='lighter';
-   const phase=i*1.73,clock=t*.001;
-   ctx.globalAlpha=reduced?1:.92+.075*Math.sin(clock*9.1+phase);
-   if(reduced){ctx.drawImage(flame,0,0)}
-   else{
-     // The base of the flame stays anchored to the bowl; the tips sway.
-     for(let y=0;y<h;y+=2){
-       const u=1-y/h,dy=Math.sin(clock*5.2+phase+y*.14)*u*2.1;
-       const dx=(Math.sin(clock*7.2+phase+y*.13)*2.8+Math.sin(clock*11.4-phase+y*.07)*1.1)*u;
-       const sh=Math.min(2,h-y);
-       ctx.drawImage(flame,0,y,w,sh,dx,y+dy,w,sh+.6);
-     }
-   }
-   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
- }
+ function sync(i){buttons[i].setAttribute('aria-pressed',String(states[i]));buttons[i].setAttribute('aria-label',(states[i]?'Spegni':'Accendi')+' il braciere '+(i+1))}
  function tick(t){
    if(!scene.isConnected){frame=0;return}
-   if(t-last>=32){last=t;for(let i=0;i<4;i++)if(states[i])paint(i,t)}
-   frame=states.some(Boolean)&&!reduced?requestAnimationFrame(tick):0;
+   if(t-last>=32){last=t;for(let i=0;i<4;i++){
+     const target=Number(states[i]),old=levels[i];
+     levels[i]=reduced?target:starts[i]+(target-starts[i])*smooth(0,240,t-times[i]);
+     if(levels[i]>0||old!==levels[i])paint(patches[i],states[i],reduced?0:t,i*1.73,levels[i]);
+   }}
+   frame=(!reduced&&(states.some(Boolean)||levels.some((v,i)=>v!==Number(states[i]))))?requestAnimationFrame(tick):0;
  }
  function start(){
    if(ready||!scene.isConnected||!img.naturalWidth)return;
    try{
-     for(let i=0;i<4;i++){
-       const p=specs[i],patch=prepare(img,p);patches.push(patch);
-       patch.c.className='secret-brazier-patch';position(patch.c,p.x,p.y,p.w,p.h);
-     }
-     for(let i=0;i<4;i++){scene.appendChild(patches[i].c);paint(i,performance.now());buttons[i].disabled=false}
+     const full=makeCanvas(W,H),ctx=full.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,W,H);
+     for(const p of fires)patches.push(prepare(ctx,p));
+     for(let i=0;i<4;i++){const p=fires[i],a=patches[i];a.canvas.className='secret-brazier-patch';pos(a.canvas,p.x,p.y,p.w,p.h);scene.appendChild(a.canvas);paint(a,states[i],0,i*1.73,levels[i]);buttons[i].disabled=false}
      ready=true;if(!reduced&&states.some(Boolean))frame=requestAnimationFrame(tick);
-   }catch(e){console.warn('Secret brazier effect unavailable',e);for(const p of patches)p.c.remove()}
+   }catch(e){console.error('Secret braziers:',e);for(const p of patches)p.canvas.remove()}
  }
- specs.forEach((p,i)=>{
-   const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit';b.disabled=true;
-   position(b,...p.hit);buttons.push(b);sync(i);
-   b.addEventListener('click',()=>{states[i]=!states[i];sync(i);paint(i,performance.now());onChange(states.slice());if(!frame&&!reduced&&states.some(Boolean))frame=requestAnimationFrame(tick)});
-   scene.appendChild(b);
- });
+ fires.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='secret-brazier-hit';b.disabled=true;pos(b,...p.hit);buttons.push(b);sync(i);b.addEventListener('click',()=>{starts[i]=levels[i];times[i]=performance.now();states[i]=!states[i];sync(i);onChange(states.slice());if(reduced){levels[i]=Number(states[i]);paint(patches[i],states[i],0,i*1.73,levels[i])}else if(!frame)frame=requestAnimationFrame(tick)});scene.appendChild(b)});
  if(img.complete&&img.naturalWidth)start();else img.addEventListener('load',start,{once:true});
 };
 })();

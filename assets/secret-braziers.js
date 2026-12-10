@@ -118,7 +118,7 @@ window.mountSecretBraziers=function(scene,states,onChange,sphereStates=[true,tru
  // Animate photographic cutouts, keeping the outer frame and room fixed.
  let vaultStarted=false,vaultFrame=0;
  function checkVault(instant=false){
-   if(!ready||vaultStarted||sphereStates[0]||!sphereStates[1]||states[0]!==states[2]||states[1]!==states[3]||states[0]===states[1])return;
+   if(!ready||vaultStarted||sphereStates[0]||!sphereStates[1]||!states[0]||states[1]||!states[2]||states[3])return;
    vaultStarted=true;
    [...buttons,...sphereButtons].forEach(b=>b.disabled=true);
    const layer=makeCanvas(W,H),v=layer.getContext('2d');

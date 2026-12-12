@@ -647,7 +647,7 @@ function roomTasks(room){
  case 'gallery':return [s.gallerySolved,s.clockDone,acquired('keyO'),acquired('keyRadioDoor'),...extra];
  case 'radio':return [done('radio'),acquired('keyPortalDoor'),...extra,Boolean(s.radioMusicNoteRead)];
  case 'escape':return [done('escape'),s.hideoutDiamondTaken,acquired('keyB')];
- case 'portal':return [s.portalCabinetOpen,acquired('keyI'),s.portalRightOpen,acquired('keyG')];case 'guardians':return [done(room),...extra];case 'layers':return [Boolean(s.layersGearTaken),Boolean(s.layersGearInstalled),Boolean(s.layersScrollSolved),Boolean(s.layersSymbol4Taken),Boolean(s.layersRightDrawerOpened),...extra];
+ case 'portal':return [s.portalCabinetOpen,acquired('keyI'),s.portalRightOpen,acquired('keyG')];case 'guardians':return [Boolean(s.guardianRitualSolved),acquired('keyH')];case 'layers':return [Boolean(s.layersGearTaken),Boolean(s.layersGearInstalled),Boolean(s.layersScrollSolved),Boolean(s.layersSymbol4Taken),Boolean(s.layersRightDrawerOpened),...extra];
  case 'final':return [s.finalOpened];
  default:return [];
  }}
